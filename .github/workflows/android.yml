@@ -1,6 +1,7 @@
 name: Build Android APK
 on:
   push:
+    branches: [main, master]
     tags: ['v*']
   workflow_dispatch:
 permissions:
@@ -40,13 +41,21 @@ jobs:
       - name: Build release APK
         run: gradle assembleRelease --no-daemon
       - name: Collect release.apk
-        run: cp app/build/outputs/apk/release/app-release.apk release.apk
+        run: |
+          set -e
+          APK=$(find app/build/outputs -name '*.apk' | head -n 1)
+          echo "Found: $APK"
+          cp "$APK" release.apk
+          ls -lh release.apk
       - uses: actions/upload-artifact@v4
         with:
           name: release-apk
           path: release.apk
-      - name: Attach to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('build-{0}', github.run_number) }}
+          name: Trace ${{ github.ref_type == 'tag' && github.ref_name || format('build {0}', github.run_number) }}
+          target_commitish: ${{ github.sha }}
+          prerelease: ${{ github.ref_type != 'tag' }}
           files: release.apk
