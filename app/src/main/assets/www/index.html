@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trace — Image to SVG Studio</title>
+<meta name="claude:search" content="Trace is a glassy in-browser studio that converts line art and images into clean SVG. It has an As is faithful mode and a Mixer mode with threshold, blur, simplify, smooth, despeckle and edge detect, plus a before and after slider. Similar to a vectorizer or image tracer.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#9FD8CB"/><stop offset="1" stop-color="#E86A4A"/></linearGradient>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></symbol>
+<symbol id="i-cl" viewBox="0 0 24 24"><path d="M9 4h6v3H9zM9 5.5H7a2 2 0 00-2 2V19a2 2 0 002 2h10a2 2 0 002-2V7.5a2 2 0 00-2-2h-2"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M4 16l5-5 4 4 3-3 4 4M9 9.5h.01"/></symbol>
+<symbol id="i-sl" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-cp" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M5 16V7a2 2 0 012-2h9"/></symbol>
+<symbol id="i-ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-rs" viewBox="0 0 24 24"><path d="M4 5v5h5M4.6 10A8 8 0 1112 20"/></symbol>
+<symbol id="i-sp" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+<symbol id="i-ar" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></symbol>
+<symbol id="i-ly" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+</defs></svg>
+
+<a class="logo top glass hv" href="#top"><svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 32 32"><defs><linearGradient id="tlogo" x1="0" y1="0" x2="32" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9FD8CB"/><stop offset="1" stop-color="#E86A4A"/></linearGradient></defs><rect width="32" height="32" rx="10" fill="url(#tlogo)"/><path d="M8 21c4-1 3-9 8-9s3 8 8 8" fill="none" stroke="#11201c" stroke-width="2.4" stroke-linecap="round"/></svg>Trace</a>
+<nav class="nav glass">
+  <a class="nl hv" href="#top"><svg class="i"><use href="#i-up"/></svg><span>Upload</span></a>
+  <a class="nl hv" href="#studio"><svg class="i"><use href="#i-sl"/></svg><span>Studio</span></a>
+  <a class="nl hv" href="#export"><svg class="i"><use href="#i-dl"/></svg><span>Export</span></a>
+</nav>
+
+<main id="top">
+<header class="hero rv">
+  <span class="pill glass hv"><svg class="i"><use href="#i-sp"/></svg>Private · runs fully in your browser</span>
+  <h1>Line art to <em>SVG</em>,<br>traced beautifully.</h1>
+  <p>Drop an image, get a clean vector in a blink. Keep it exactly as it is, or open the mixer and shape it.</p>
+</header>
+
+<section class="rv" style="--d:.1s">
+  <div class="drop glass hv" id="drop" tabindex="0">
+    <div class="collapse" id="big"><div><div class="ctr">
+      <div class="orb"><svg class="i"><use href="#i-up"/></svg><b class="ring"></b></div>
+      <h2>Drop an image anywhere</h2>
+      <p>PNG, JPG, WebP — or paste with Ctrl / ⌘ + V</p>
+      <div class="btns"><button class="btn pri hv" id="cb"><svg class="i"><use href="#i-img"/></svg>Choose image</button><button class="btn hv" id="pb"><svg class="i"><use href="#i-cl"/></svg>Paste</button></div>
+    </div></div></div>
+    <div class="collapse shut" id="small"><div><div class="sm">
+      <img id="th" alt=""><div class="fi"><b id="fn"></b><span id="fs"></span></div>
+      <button class="btn hv" id="rp"><svg class="i"><use href="#i-rs"/></svg>Replace</button>
+    </div></div></div>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+</section>
+
+<div class="collapse shut" id="studioW"><div>
+<section class="studio" id="studio">
+  <div class="stage glass">
+    <div class="cmp" id="cmp">
+      <div class="b" id="sv"></div>
+      <div class="a"><img id="oimg" alt=""></div>
+      <span class="tag l">Original</span><span class="tag r">SVG</span>
+      <div class="hd"><span class="kn"><svg class="i"><use href="#i-ar"/></svg></span></div>
+      <div class="bar" id="bar"></div>
+    </div>
+    <p class="tip">Drag the handle to compare</p>
+  </div>
+  <aside class="panel glass">
+    <div class="seg glass hv" id="seg" data-m="asis"><i></i>
+      <button data-m="asis"><svg class="i"><use href="#i-img"/></svg>As is</button>
+      <button data-m="mix"><svg class="i"><use href="#i-sl"/></svg>Mixer</button>
+    </div>
+    <p class="hint" id="hint"></p>
+    <div class="collapse shut" id="mix"><div>
+      <div class="presets"><button class="chip hv" data-p="clean"><svg class="i"><use href="#i-sp"/></svg>Clean</button><button class="chip hv" data-p="sketch"><svg class="i"><use href="#i-ly"/></svg>Sketch</button><button class="chip hv" data-p="bold"><svg class="i"><use href="#i-sl"/></svg>Bold</button></div>
+      <div id="ctl"></div>
+      <div class="row sr"><label>Ink colour</label><div class="sws" id="sws"></div></div>
+    </div></div>
+    <div class="row sr"><label>Preview paper</label><div class="sws" id="pps"></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="acts" id="export">
+      <button class="btn pri hv" id="dl"><svg class="i"><use href="#i-dl"/></svg>Download SVG</button>
+      <button class="btn hv" id="cp"><svg class="i"><use href="#i-cp"/></svg>Copy code</button>
+      <button class="btn hv" id="rs" title="Reset"><svg class="i"><use href="#i-rs"/></svg></button>
+    </div>
+    <div class="acts two"><button class="btn hv" id="pg"><svg class="i"><use href="#i-img"/></svg>PNG</button><button class="btn hv" id="du"><svg class="i"><use href="#i-ly"/></svg>Data URI</button></div>
+  </aside>
+</section></div></div>
+<footer class="rv"><p>Made with care · nothing leaves your device</p></footer>
+</main>
+<div class="toast glass" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
