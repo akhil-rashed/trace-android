@@ -51,11 +51,17 @@ jobs:
         with:
           name: release-apk
           path: release.apk
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('build-{0}', github.run_number) }}
-          name: Trace ${{ github.ref_type == 'tag' && github.ref_name || format('build {0}', github.run_number) }}
-          target_commitish: ${{ github.sha }}
-          prerelease: ${{ github.ref_type != 'tag' }}
-          files: release.apk
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -e
+          TAG="build-${GITHUB_RUN_NUMBER}"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then TAG="$GITHUB_REF_NAME"; fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release.apk --clobber
+          else
+            gh release create "$TAG" release.apk --title "Trace $TAG" --notes "Install release.apk on Android 10 or newer." --target "$GITHUB_SHA" --latest
+          fi
+          echo "Release published: $TAG"
