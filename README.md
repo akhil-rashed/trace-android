@@ -149,7 +149,7 @@ Then add these **repository secrets**:
 ## ✦ Project map
 
 ```text
-trace-android-main
+trace-android
 ├── app/src/main
 │   ├── java/com/trace/svgstudio/
 │   │   └── MainActivity.kt        # native shell: picker, paste, save, insets, theme
