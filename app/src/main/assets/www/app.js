@@ -1,23 +1,26 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const D={th:140,ct:0,br:0,bl:0,wt:0,sp:6,ds:0,sm:1,inv:0,ed:0,gr:0,ink:'#000000'};
 const PR={clean:{th:150,ct:10,bl:.5,sp:8,ds:6,sm:1,inv:0,ed:0},sketch:{th:150,ct:0,bl:1,sp:6,ds:12,sm:1,ed:1,inv:0},bold:{th:185,ct:20,bl:1.5,sp:14,ds:8,sm:1,inv:0,ed:0}};
+const DA={sm:1,inv:0,ed:0,gr:0,ink:'#000000'};
 const C=[['th','Threshold',20,235,1],['ct','Contrast',-60,60,1],['br','Brightness',-60,60,1],['bl','Blur',0,4,.5],['wt','Line weight',-3,3,1],['sp','Simplify',0,30,1],['ds','Despeckle',0,80,1]];
 const T=[['sm','Smooth curves'],['inv','Invert'],['ed','Edge detect'],['gr','Gradient ink']];
 const HINT={asis:'Faithful trace — auto threshold, nothing altered.',mix:'Shape the result: tone, detail and style, live.'};
-let paper='auto',lastLum=0,P={...D},mode='asis',img=null,svg='',fname='image',tm,pos=100;
+let paper='auto',lastLum=0,P={...D},PA={...DA},mode='asis',img=null,svg='',fname='image',tm,pos=100;
 const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
 const drop=$('#drop'),file=$('#file'),cmp=$('#cmp');
+const S=()=>mode=='asis'?PA:P;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-$('#ctl').innerHTML=C.map(([k,l])=>`<div class="row"><label>${l}<output id="o_${k}"></output></label><input type="range" id="r_${k}"></div>`).join('')+T.map(([k,l])=>`<div class="row sr"><label>${l}</label><button class="sw" id="s_${k}" role="switch" aria-label="${l}"><i></i></button></div>`).join('');
+$('#ctl').innerHTML=C.map(([k,l])=>`<div class="row"><label>${l}<output id="o_${k}"></output></label><input type="range" id="r_${k}"></div>`).join('');
+$('#tg').innerHTML=T.map(([k,l])=>`<div class="row sr"><label>${l}</label><button class="sw" id="s_${k}" role="switch" aria-label="${l}"><i></i></button></div>`).join('');
 C.forEach(([k,,a,b,s])=>{const r=$('#r_'+k);r.min=a;r.max=b;r.step=s;r.oninput=()=>{P[k]=+r.value;sync();sched()}});
-T.forEach(([k])=>$('#s_'+k).onclick=()=>{P[k]=P[k]?0:1;sync();sched()});
+T.forEach(([k])=>$('#s_'+k).onclick=()=>{const s=S();s[k]=s[k]?0:1;sync();sched()});
 $('#sws').innerHTML=['#000000','#2b3a67','#12806a','#E86A4A','#ffffff'].map(c=>`<button data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')+'<input type="color" id="ci" value="#000000">';
-$$('#sws button').forEach(b=>b.onclick=()=>{P.ink=b.dataset.c;sync();sched()});$('#ci').oninput=e=>{P.ink=e.target.value;sync();sched()};
-function sync(){C.forEach(([k,,a,b])=>{$('#r_'+k).value=P[k];$('#r_'+k).style.setProperty('--p',(P[k]-a)/(b-a)*100+'%');$('#o_'+k).textContent=P[k]});T.forEach(([k])=>$('#s_'+k).setAttribute('aria-checked',!!P[k]));$$('#sws button').forEach(b=>b.classList.toggle('sel',b.dataset.c==P.ink));$$('#pps button').forEach(b=>b.classList.toggle('sel',b.dataset.p==paper))}
-function setMode(m){mode=m;$('#seg').dataset.m=m;$('#mix').classList.toggle('shut',m=='asis');$('#hint').textContent=HINT[m];sched()}
+$$('#sws button').forEach(b=>b.onclick=()=>{S().ink=b.dataset.c;sync();sched()});$('#ci').oninput=e=>{S().ink=e.target.value;sync();sched()};
+function sync(){C.forEach(([k,,a,b])=>{$('#r_'+k).value=P[k];$('#r_'+k).style.setProperty('--p',(P[k]-a)/(b-a)*100+'%');$('#o_'+k).textContent=P[k]});T.forEach(([k])=>$('#s_'+k).setAttribute('aria-checked',!!S()[k]));$$('#sws button').forEach(b=>b.classList.toggle('sel',b.dataset.c==S().ink));$('#ci').value=S().ink;$$('#pps button').forEach(b=>b.classList.toggle('sel',b.dataset.p==paper))}
+function setMode(m){mode=m;$('#seg').dataset.m=m;$('#mix').classList.toggle('shut',m=='asis');$('#hint').textContent=HINT[m];sync();sched()}
 $$('#seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 $$('.presets .chip').forEach(b=>b.onclick=()=>{P={...P,...PR[b.dataset.p]};sync();setMode('mix')});
-$('#rs').onclick=()=>{P={...D};sync();sched();toast('Reset')};
+$('#rs').onclick=()=>{if(mode=='asis')PA={...DA};else P={...D};sync();sched();toast('Reset')};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
 /* loading */
 async function load(f){
@@ -55,7 +58,7 @@ function run(){
   cv.width=W;cv.height=H;cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.imageSmoothingQuality='high';cx.drawImage(img,0,0,W,H);
   const d=cx.getImageData(0,0,W,H).data;let g=new Float32Array(n);
   for(let i=0,p=0;i<n;i++,p+=4)g[i]=.299*d[p]+.587*d[p+1]+.114*d[p+2];
-  const A=mode=='asis'?{...D,sp:3}:P;
+  const A=mode=='asis'?{...D,sp:3,...PA}:P;
   if(A.bl)g=blur(g,W,H,Math.round(A.bl*s*1.5));
   if(A.ct||A.br){const c=A.ct*2.55,f=259*(c+255)/(255*(259-c)),b=A.br*2.55;for(let i=0;i<n;i++)g[i]=Math.max(0,Math.min(255,f*(g[i]-128)+128+b))}
   if(A.ed){const e=new Float32Array(n);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,gx=g[i-W+1]+2*g[i+1]+g[i+W+1]-g[i-W-1]-2*g[i-1]-g[i+W-1],gy=g[i+W-1]+2*g[i+W]+g[i+W+1]-g[i-W-1]-2*g[i-W]-g[i-W+1];e[i]=255-Math.min(255,Math.hypot(gx,gy)*1.5)}g=e}
@@ -69,7 +72,7 @@ function run(){
     if(A.sm&&pts.length>3){const q=pts.length,md=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],m0=md(pts[q-1],pts[0]);path+=`M${f(m0[0])} ${f(m0[1])}`;for(let i=0;i<q;i++){const p=pts[i],e=md(p,pts[(i+1)%q]);path+=`Q${f(p[0])} ${f(p[1])} ${f(e[0])} ${f(e[1])}`}path+='Z'}
     else path+='M'+pts.map(p=>f(p[0])+' '+f(p[1])).join('L')+'Z';
   }
-  const ink=mode=='asis'?'#000000':P.ink,lum=parseInt(ink.slice(1,3),16)*.3+parseInt(ink.slice(3,5),16)*.59+parseInt(ink.slice(5,7),16)*.11;
+  const ink=A.ink,lum=parseInt(ink.slice(1,3),16)*.3+parseInt(ink.slice(3,5),16)*.59+parseInt(ink.slice(5,7),16)*.11;
   svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${A.gr?GD:''}<path fill="${A.gr?'url(#tg)':ink}" fill-rule="evenodd" d="${path}"/></svg>`;
   $('#sv').innerHTML=svg;lastLum=A.gr?0:lum;paintPaper();
   $('#stats').innerHTML=[`${w}×${h}`,`${cnt} shapes`,(svg.length/1024).toFixed(1)+' KB',Math.round(performance.now()-t0)+' ms'].map(t=>`<span>${t}</span>`).join('');
